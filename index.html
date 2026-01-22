@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Open Netflix</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, sans-serif; padding: 24px; line-height: 1.4; }
+      .box { max-width: 520px; margin: 0 auto; }
+      input, button { font-size: 16px; padding: 10px 12px; }
+      input { width: 100%; margin: 8px 0 12px; }
+      button { width: 100%; cursor: pointer; }
+      small { color: #666; display: block; margin-top: 12px; }
+      code { background: #f2f2f2; padding: 2px 6px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <h1>Open Netflix title</h1>
+      <p>Enter a Netflix title ID (from <code>/title/ID</code>).</p>
+
+      <input id="titleId" inputmode="numeric" placeholder="60002820" />
+      <button id="openBtn">Open in Netflix (or install)</button>
+
+      <small>
+        Tip: You can also use a URL like:
+        <br />
+        <code>?title=60002820</code>
+      </small>
+    </div>
+
+    <script>
+      function getParam(name) {
+        const url = new URL(window.location.href);
+        return url.searchParams.get(name);
+      }
+
+      function openNetflix(titleId) {
+        titleId = (titleId || "").trim();
+        if (!/^\d+$/.test(titleId)) {
+          alert("Please enter a numeric title ID (e.g. 60002820).");
+          return;
+        }
+
+        const playStore =
+          "https://play.google.com/store/apps/details?id=com.netflix.mediaclient";
+        const webUrl = `https://www.netflix.com/title/${titleId}`;
+
+        // Android intent link: tries to open Netflix app (package), otherwise usually falls back.
+        const intentUrl =
+          `intent://www.netflix.com/title/${titleId}` +
+          `#Intent;scheme=https;package=com.netflix.mediaclient;end`;
+
+        // Heuristic redirect chain:
+        // 1) try app via intent://
+        // 2) fallback to Play Store
+        // 3) fallback to web Netflix page
+        window.location.href = intentUrl;
+
+        setTimeout(() => {
+          window.location.href = playStore;
+        }, 1200);
+
+        setTimeout(() => {
+          window.location.href = webUrl;
+        }, 2500);
+      }
+
+      const input = document.getElementById("titleId");
+      const btn = document.getElementById("openBtn");
+
+      // Pre-fill from query param ?title=60002820
+      const preset = getParam("title");
+      if (preset) input.value = preset;
+
+      btn.addEventListener("click", () => openNetflix(input.value));
+
+      // Optional: auto-open if ?title=...&auto=1
+      if (getParam("auto") === "1" && preset) {
+        openNetflix(preset);
+      }
+    </script>
+  </body>
+</html>
